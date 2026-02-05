@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teoría General del Proceso - Parte III - Legal Design</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Lato:wght@300;400;700&family=Cinzel:wght@600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --navy: #001F3F;
+            --gold: #B8860B;
+            --pearl: #F8F9FA;
+            --white: #FFFFFF;
+            --text: #1F2937;
+            --border: #E5E7EB;
+            --shadow: 0 20px 50px rgba(0,0,0,0.1);
+        }
+
+        * { box-sizing: border-box; scroll-behavior: smooth; }
+
+        body {
+            background-color: #D1D5DB;
+            font-family: 'Lato', sans-serif;
+            margin: 0;
+            padding: 40px 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Estructura de la Slide */
+        .slide {
+            width: 1280px;
+            height: 800px;
+            background-color: var(--white);
+            margin-bottom: 80px;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #CCC;
+        }
+
+        /* CARÁTULA */
+        .cover {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, var(--navy) 0%, #003366 100%);
+            color: var(--white);
+            text-align: center;
+            padding: 60px;
+        }
+        .cover h1 { font-family: 'Cinzel'; font-size: 55px; margin: 0; border-bottom: 5px solid var(--gold); padding-bottom: 20px; letter-spacing: 4px; }
+        .cover h2 { font-family: 'Playfair Display'; font-size: 32px; color: var(--gold); margin: 30px 0; font-weight: 400; }
+        .cover .institution { font-family: 'Cinzel'; font-size: 18px; letter-spacing: 5px; margin-top: 50px; opacity: 0.8; }
+
+        /* HEADER */
+        .header {
+            background-color: var(--white);
+            padding: 25px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--navy);
+            z-index: 100;
+        }
+        .header .title-block { display: flex; flex-direction: column; }
+        .header .main-title { font-family: 'Cinzel'; font-size: 20px; color: var(--navy); font-weight: 800; }
+        .header .breadcrumb { font-family: 'Lato'; font-size: 14px; color: var(--gold); text-transform: uppercase; font-weight: 700; margin-top: 5px; }
+        .header i { font-size: 30px; color: var(--navy); }
+
+        /* CONTENT */
+        .content {
+            flex-grow: 1;
+            padding: 40px 60px;
+            background-color: var(--pearl);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* ELEMENTOS VISUALES: LÍNEAS DORADAS SVG */
+        .svg-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ECOSISTEMA DE NODOS */
+        .ecosystem {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            height: 100%;
+            position: relative;
+            z-index: 10;
+        }
+
+        .node {
+            background: white;
+            border: 2px solid var(--navy);
+            border-radius: 12px;
+            padding: 20px;
+            width: 280px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            text-align: center;
+            z-index: 20;
+        }
+        .node i { font-size: 35px; color: var(--gold); margin-bottom: 15px; }
+        .node h3 { font-family: 'Playfair Display'; font-size: 18px; color: var(--navy); margin: 0 0 10px 0; }
+        .node p { font-size: 13px; margin: 0; color: #555; line-height: 1.5; }
+
+        .central-hub {
+            width: 320px;
+            height: 320px;
+            border-radius: 50%;
+            background: var(--navy);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            border: 6px solid var(--gold);
+            padding: 30px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+            z-index: 20;
+        }
+        .central-hub h2 { font-family: 'Cinzel'; font-size: 24px; margin: 0; }
+        .central-hub i { font-size: 50px; margin-bottom: 20px; color: var(--gold); }
+
+        /* FICHAS TÉCNICAS */
+        .fichas-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            height: 100%;
+            align-content: center;
+        }
+        .ficha {
+            background: white;
+            padding: 30px;
+            border-radius: 4px;
+            border-top: 6px solid var(--gold);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+            position: relative;
+        }
+        .ficha.navy { border-top-color: var(--navy); }
+        .ficha h4 { font-family: 'Cinzel'; font-size: 16px; margin: 0 0 15px 0; color: var(--navy); border-bottom: 1px solid #EEE; padding-bottom: 10px; }
+        .ficha ul { padding-left: 18px; margin: 0; }
+        .ficha li { font-size: 13px; margin-bottom: 10px; color: #444; }
+
+        /* CUADROS VERBATIM */
+        .verbatim-container {
+            background: #FFF;
+            border-left: 8px solid var(--gold);
+            padding: 25px;
+            margin: 20px 0;
+            box-shadow: inset 0 0 15px rgba(0,0,0,0.02);
+            position: relative;
+        }
+        .verbatim-container::before {
+            content: "\f249";
+            font-family: "Font Awesome 6 Free";
+            font-weight: 900;
+            position: absolute;
+            right: 20px;
+            top: 20px;
+            font-size: 20px;
+            color: var(--gold);
+            opacity: 0.3;
+        }
+        .verbatim-text { font-family: 'Lato'; font-style: italic; font-size: 14px; color: #333; line-height: 1.6; }
+        .verbatim-label { font-weight: 700; color: var(--navy); display: block; margin-bottom: 10px; font-family: 'Cinzel'; font-size: 12px; }
+
+        /* DEBATE SLIDE */
+        .debate-area {
+            display: flex;
+            height: 100%;
+            gap: 40px;
+            align-items: stretch;
+        }
+        .debate-question {
+            flex: 1.3;
+            background: var(--navy);
+            color: white;
+            padding: 40px;
+            border-radius: 20px;
+            border: 2px solid var(--gold);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .debate-question h3 { font-family: 'Cinzel'; color: var(--gold); font-size: 22px; margin-bottom: 25px; }
+        .debate-question p { font-size: 18px; line-height: 1.6; font-family: 'Playfair Display'; }
+        
+        .analysis-points {
+            flex: 1.2;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 12px;
+        }
+        .point-box {
+            background: white;
+            border: 1px solid var(--gold);
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 13px;
+            line-height: 1.4;
+        }
+        .point-box i { color: var(--gold); margin-right: 10px; }
+
+        /* FOOTER */
+        .footer {
+            background-color: #EEE;
+            padding: 15px 50px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            font-weight: 700;
+            color: #777;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: auto;
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- LÁMINA 0: CARÁTULA -->
+    <div class="slide">
+        <div class="cover">
+            <div class="institution">TEORÍA GENERAL DEL PROCESO</div>
+            <h1>PARTE III</h1>
+            <h2>ACCIÓN, PRETENSIÓN Y ACTIVIDAD PROCESAL</h2>
+            <div style="width: 150px; height: 3px; background: var(--gold); margin: 20px 0;"></div>
+            <p style="font-size: 18px; max-width: 600px; line-height: 1.6;">Análisis Integral de la Estructura Dinámica del Proceso Civil Boliviano (Ley 439)</p>
+            <div class="institution" style="margin-top: 80px;">NIVEL POSGRADO - DISEÑO LEGAL ACADÉMICO</div>
+        </div>
+    </div>
+
+    <!-- LÁMINA 1: I. LA ACCIÓN Y LA PRETENSIÓN -->
+    <div class="slide">
+        <div class="header">
+            <div class="title-block">
+                <span class="main-title">I. LA ACCIÓN Y LA PRETENSIÓN</span>
+                <span class="breadcrumb">A. Concepto / B. Condiciones / C. Concepto Pretensión</span>
+            </div>
+            <i class="fa-solid fa-scale-unbalanced"></i>
+        </div>
+        <div class="content">
+            <svg class="svg-canvas">
+                <line x1="250" y1="320" x2="480" y2="320" stroke="var(--gold)" stroke-width="2" stroke-dasharray="5,5" />
+                <line x1="800" y1="320" x2="1030" y2="320" stroke="var(--gold)" stroke-width="2" stroke-dasharray="5,5" />
+            </svg>
+            <div class="ecosystem">
+                <div class="node">
+                    <i class="fa-solid fa-hand-pointer"></i>
+                    <h3>A. Acción Procesal</h3>
+                    <p>Derecho público subjetivo de acudir ante el Estado para obtener tutela. Independiente del derecho material.</p>
+                </div>
+                <div class="central-hub">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <h2>TUTELA JUDICIAL EFECTIVA</h2>
+                    <p style="margin-top:15px; font-size: 11px; opacity: 0.8;">Fundamento Constitucional: Art. 115 CPE</p>
+                </div>
+                <div class="node">
+                    <i class="fa-solid fa-bullseye"></i>
+                    <h3>C. La Pretensión</h3>
+                    <p>Acto esencial donde se afirma la existencia de un derecho y se exige su satisfacción. El eje de la litis.</p>
+                </div>
+            </div>
+            <div class="verbatim-container" style="position:absolute; bottom:40px; left:60px; right:60px;">
+                <span class="verbatim-label">B. Condiciones de la Acción - ARTÍCULO 27 (PARTES) LEY 439</span>
+                <p class="verbatim-text">"I. Son partes en el proceso el demandante, el demandado y los terceros legalmente admitidos. II. Las partes podrán actuar en el proceso por sí o por medio de apoderados."</p>
+            </div>
+        </div>
+        <div class="footer"><span>Unidad I - Página 01</span><span>Maestría en Derecho</span></div>
+    </div>
+
+    <!-- LÁMINA 2: I. (D, E, F) DETALLE TÉCNICO -->
+    <div class="slide">
+        <div class="header">
+            <div class="title-block">
+                <span class="main-title">I. LA ACCIÓN Y LA PRETENSIÓN (Continuación)</span>
+                <span class="breadcrumb">D. Clases / E. Requisitos / F. Efectos</span>
+            </div>
+            <i class="fa-solid fa-file-contract"></i>
+        </div>
+        <div class="content">
+            <div class="fichas-container">
+                <div class="ficha">
+                    <h4>D. Clases de Pretensiones</h4>
+                    <ul>
+                        <li><i class="fa-solid fa-landmark"></i> <strong>Reales:</strong> Tutela de derechos reales (Art. 110-111).</li>
+                        <li><i class="fa-solid fa-user-check"></i> <strong>Personales:</strong> Derivadas de obligaciones.</li>
+                        <li><i class="fa-solid fa-layer-group"></i> <strong>Mixtas:</strong> Confluencia de ambas naturalezas.</li>
+                    </ul>
+                    <div class="verbatim-container" style="margin-top:15px; border-left-width:4px; padding:10px;">
+                        <span class="verbatim-label" style="font-size:10px;">Art. 114 (Pretensión Múltiple)</span>
+                        <p style="font-size:11px; font-style:italic;">"El actor podrá demandar en una misma demanda varias pretensiones, siempre que sean de competencia de la misma autoridad..."</p>
+                    </div>
+                </div>
+                <div class="ficha navy">
+                    <h4>E. Requisitos de la Demanda</h4>
+                    <p style="font-size:12px; margin-bottom:10px;">Basado en <strong>Art. 110 (Forma y Contenido):</strong></p>
+                    <ul>
+                        <li>Designación de autoridad judicial.</li>
+                        <li>Sujetos e identificación.</li>
+                        <li>Relación precisa de los hechos.</li>
+                        <li>Invocación del derecho.</li>
+                        <li><strong>Petitum:</strong> La petición en términos claros y positivos.</li>
+                    </ul>
+                </div>
+                <div class="ficha">
+                    <h4>F. Efectos del Ejercicio</h4>
+                    <ul>
+                        <li><i class="fa-solid fa-bolt"></i> <strong>Apertura de Instancia:</strong> Activa el deber del Juez (Art. 2).</li>
+                        <li><i class="fa-solid fa-arrows-to-dot"></i> <strong>Principio Dispositivo:</strong> Delimita el objeto del proceso (Art. 1.3).</li>
+                        <li><i class="fa-solid fa-link-slash"></i> <strong>Interrupción de Prescripción:</strong> Efecto sustantivo de la citación.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="footer"><span>Unidad I - Página 02</span><span>Legal Design Series</span></div>
+    </div>
+
+    <!-- LÁMINA 3: I. DICOTOMÍA Y FORO DEBATE -->
+    <div class="slide">
+        <div class="header">
+            <div class="title-block">
+                <span class="main-title">ANÁLISIS CRÍTICO - UNIDAD I</span>
+                <span class="breadcrumb">Dicotomía 1 & Foro-Debate</span>
+            </div>
+            <i class="fa-solid fa-comments"></i>
+        </div>
+        <div class="content">
+            <div class="debate-area">
+                <div class="debate-question">
+                    <h3>PREGUNTA DETONANTE PRINCIPAL</h3>
+                    <p>"¿En el marco del nuevo paradigma del Código Procesal Civil boliviano (Ley 439), puede sostenerse la viabilidad de un proceso cuando existe acción procesal sin una pretensión claramente formulada, o pretensión procesal sin una acción legítimamente constituida? ¿Qué pesa más en el diseño del proceso civil boliviano: el derecho abstracto a accionar o la formulación concreta de una pretensión jurídicamente exigible?"</p>
+                </div>
+                <div class="analysis-points">
+                    <div class="point-box">
+                        <i class="fa-solid fa-magnifying-glass-chart"></i>
+                        ¿Qué valor tiene la acción procesal como derecho autónomo ante demandas manifiestamente infundadas?
+                    </div>
+                    <div class="point-box">
+                        <i class="fa-solid fa-magnifying-glass-chart"></i>
+                        ¿Podría configurarse vulneración al acceso a la justicia si se rechaza por defectos en la pretensión sin valorar la legitimidad de la acción?
+                    </div>
+                    <div class="point-box">
+                        <i class="fa-solid fa-magnifying-glass-chart"></i>
+                        ¿Cuál de los dos condiciona más severamente los límites del proceso?
+                    </div>
+                    <div class="point-box">
+                        <i class="fa-solid fa-magnifying-glass-chart"></i>
+                        ¿Qué consecuencias genera una demanda con pretensión ambigua de un actor legítimo?
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="footer"><span>Sesión de Interacción Académica</span><span>Unidad I - Página 03</span></div>
+    </div>
+
+    <!-- LÁMINA 4: II. CONTESTACIÓN Y EXCEPCIONES -->
+    <div class="slide">
+        <div class="header">
+            <div class="title-block">
+                <span class="main-title">II. CONTESTACIÓN Y EXCEPCIONES</span>
+                <span class="breadcrumb">A. Contestación / B. Actitudes / C. Excepciones Previas</span>
+            </div>
+            <i class="fa-solid fa-shield-halved"></i>
+        </div>
+        <div class="content">
+            <svg class="svg-canvas">
+                <path d="M 300 200 L 600 200" stroke="var(--gold)" stroke-width="2" />
+                <path d="M 300 400 L 600 400" stroke="var(--gold)" stroke-width="2" />
+                <path d="M 300 600 L 600 600" stroke="var(--gold)" stroke-width="2" />
+            </svg>
+            <div style="display:grid; grid-template-columns: 1fr 2fr; gap:50px; height:100%;">
+                <div style="display:flex; flex-direction:column; justify-content:space-around;">
+                    <div class="node" style="width:100%;">
+                        <i class="fa-solid fa-reply"></i>
+                        <h3>A. La Contestación</h3>
+                        <p><strong>Art. 125:</strong> Acto de contradicción que delimita los hechos controvertidos.</p>
+                    </div>
+                    <div class="node" style="width:100%;">
+                        <i class="fa-solid fa-user-shield"></i>
+                        <h3>C. Excepciones Previas</h3>
+                        <p>Defensas de forma para depurar el proceso (Art. 128).</p>
+                    </div>
+                </div>
+                <div class="ficha navy" style="height:fit-content; align-self:center;">
+                    <h4>B. Actitudes del Demandado (Arts. 126 - 130)</h4>
+                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:20px;">
+                        <div class="point-box"><i class="fa-solid fa-check-double"></i> <strong>Allanamiento:</strong> Aceptación de la pretensión.</div>
+                        <div class="point-box"><i class="fa-solid fa-hourglass"></i> <strong>Expectativa:</strong> Plazo para defensa.</div>
+                        <div class="point-box"><i class="fa-solid fa-circle-xmark"></i> <strong>Negativa:</strong> Oposición a los hechos.</div>
+                        <div class="point-box"><i class="fa-solid fa-rotate-left"></i> <strong>Reconvención:</strong> Contra-demanda.</div>
+                    </div>
+                    <div class="verbatim-container" style="margin-top:20px;">
+                        <span class="verbatim-label">Art. 128 - Catálogo de Excepciones</span>
+                        <p class="verbatim-text">1. Incompetencia. 2. Litispendencia. 3. Cosa juzgada. 4. Falta de legitimación o capacidad. 5. Demanda defectuosa.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="footer"><span>Unidad II - Página 04</span><span>Derecho de Defensa</span></div>
+    </div>
+
+    <!-- LÁMINA 5: II. (D, E, F) TRÁMITE Y REBELDÍA -->
+    <div class="slide">
+        <div class="header">
+            <div class="title-block">
+                <span class="main-title">II. CONTESTACIÓN Y EXCEPCIONES (Continuación)</span>
+                <span class="breadcrumb">D. Trámite / E. Plazo / F. Rebeldía</span>
+            </div>
+            <i class="fa-solid fa-gavel"></i>
+        </div>
+        <div class="content">
+            <div class="ecosystem">
+                <div class="node">
+                    <i class="fa-solid fa-calendar-day"></i>
+                    <h3>E. El Plazo</h3>
+                    <p>Contestación en procesos ordinarios: <strong>30 días</strong> improrrogables desde la citación.</p>
+                </div>
+                <div class="central-hub" style="background: var(--gold); border-color: var(--navy); color: var(--navy);">
+                    <i class="fa-solid fa-user-slash"></i>
+                    <h2>F. LA REBELDÍA</h2>
+                    <p style="font-size:12px;"><strong>Art. 364 CPC</strong></p>
+                </div>
+                <div class="node">
+                    <i class="fa-solid fa-list-check"></i>
+                    <h3>D. Trámite Excepciones</h3>
+                    <p>Traslado por 15 días. Resolución en Audiencia Preliminar (Art. 366).</p>
+                </div>
+            </div>
+        </div>
+        <div class="footer"><span>Unidad II - Página 05</span><span>Rigor Procesal</span></div>
+    </div>
+
+    <!-- LÁMINA 6: ANALISIS CRÍTICO - UNIDAD II (ACTIVIDAD No. 2) -->
+    <div class="slide">
+        <div class="header">
+            <div class="title-block">
+                <span class="main-title">ANÁLISIS CRÍTICO - UNIDAD II</span>
+                <span class="breadcrumb">Dicotomía 2 & Actividad No. 2</span>
+            </div>
+            <i class="fa-solid fa-vial-circle-check"></i>
+        </div>
+        <div class="content">
+            <div class="debate-area">
+                <!-- PREGUNTA PRINCIPAL VERBATIM -->
+                <div class="debate-question" style="background: var(--gold); border-color: var(--navy); color: var(--navy);">
+                    <h3 style="color: var(--navy); font-weight: 800;">PREGUNTA DETONANTE PRINCIPAL</h3>
+                    <p>"¿Debe primar el cumplimiento riguroso de los requisitos formales de la contestación de la demanda, como garantía de seguridad jurídica, o corresponde al juez privilegiar el contenido sustancial de la defensa técnica para alcanzar la verdad material, incluso si existen deficiencias en las formas procesales?"</p>
+                </div>
+
+                <!-- 5 PREGUNTAS SECUNDARIAS VERBATIM -->
+                <div class="analysis-points">
+                    <div class="point-box">
+                        <i class="fa-solid fa-1"></i>
+                        ¿Es la rebeldía una sanción procesal o una estrategia de defensa pasiva?
+                    </div>
+                    <div class="point-box">
+                        <i class="fa-solid fa-2"></i>
+                        ¿Cómo afecta la verdad material a la preclusión de los plazos para oponer excepciones?
+                    </div>
+                    <div class="point-box">
+                        <i class="fa-solid fa-3"></i>
+                        ¿Puede el Juez sanear de oficio defectos formales en la contestación para evitar nulidades futuras?
+                    </div>
+                    <div class="point-box">
+                        <i class="fa-solid fa-4"></i>
+                        ¿Se vulnera el debido proceso al exigir un rigorismo extremo en la formulación de las excepciones previas?
+                    </div>
+                    <div class="point-box">
+                        <i class="fa-solid fa-5"></i>
+                        ¿Cuál es el límite del Juez para interpretar la voluntad del demandado ante una contestación ambigua?
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="footer"><span>Sesión de Interacción Académica</span><span>Unidad II - Página 06</span></div>
+    </div>
+
+    <!-- LÁMINA 7: III Y IV. NORMAS Y JURISDICCIÓN -->
+    <div class="slide">
+        <div class="header">
+            <div class="title-main">III Y IV. MARCO NORMATIVO Y FUNCIONAL</div>
+            <i class="fa-solid fa-book-atlas"></i>
+        </div>
+        <div class="content">
+            <svg class="svg-canvas">
+                <line x1="640" y1="100" x2="640" y2="600" stroke="var(--gold)" stroke-width="2" />
+            </svg>
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:60px; height:100%;">
+                <div class="ficha navy">
+                    <h4>III. Aplicación de Normas</h4>
+                    <div class="point-box" style="margin-bottom:10px;"><i class="fa-solid fa-clock-rotate-left"></i> <strong>A. Irretroactividad:</strong> Art. 123 CPE. "La ley solo dispone para lo venidero".</div>
+                    <div class="point-box" style="margin-bottom:10px;"><i class="fa-solid fa-map-location-dot"></i> <strong>C. Territorialidad:</strong> Vigencia en todo el Estado Boliviano.</div>
+                    <div class="point-box"><i class="fa-solid fa-scale-balanced"></i> <strong>D. Lex Fori:</strong> Se aplica la ley del lugar del proceso.</div>
+                </div>
+                <div class="ficha">
+                    <h4>IV. Función Jurisdiccional</h4>
+                    <ul>
+                        <li><strong>A. Monopolio:</strong> Exclusiva del Estado.</li>
+                        <li><strong>B. Independencia:</strong> Sujeción solo a la CPE.</li>
+                        <li><strong>D. Competencia:</strong> Medida de la jurisdicción (Art. 12 CPC).</li>
+                        <li><strong>E. Obligatoriedad:</strong> Resoluciones vinculantes.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="footer"><span>Unidades III y IV - Página 07</span><span>Estructura del Estado</span></div>
+    </div>
+
+    <!-- LÁMINA 8: V. LAS PARTES -->
+    <div class="slide">
+        <div class="header">
+            <div class="title-main">V. LAS PARTES EN EL PROCESO</div>
+            <i class="fa-solid fa-users-rectangle"></i>
+        </div>
+        <div class="content">
+            <div class="fichas-container">
+                <div class="ficha" style="border-top-color: #2E7D32;">
+                    <h4>A. Sujetos Procesales</h4>
+                    <p style="font-size:13px;"><strong>Art. 27 CPC:</strong> Dualidad de posiciones. <br><br><strong>D. Sucesión:</strong> Art. 31. Cambio de sujetos por muerte o transferencia de derechos.</p>
+                </div>
+                <div class="ficha navy">
+                    <h4>B y C. Capacidad y Personería</h4>
+                    <p style="font-size:12px;"><strong>Art. 29:</strong> Capacidad de obrar necesaria.</p>
+                    <ul>
+                        <li><strong>Personería:</strong> Representación legal o convencional.</li>
+                        <li><strong>Art. 35:</strong> Mandatos y Poderes.</li>
+                    </ul>
+                </div>
+                <div class="ficha" style="border-top-color: #C62828;">
+                    <h4>E. Deberes y Responsabilidad</h4>
+                    <ul>
+                        <li>Buena fe y lealtad.</li>
+                        <li><strong>Temeridad:</strong> Sanciones pecuniarias.</li>
+                        <li><strong>Fraude Procesal:</strong> Responsabilidad (Art. 62-65).</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="verbatim-container" style="margin-top:30px;">
+                <span class="verbatim-label">Art. 62 (Deberes de las Partes)</span>
+                <p class="verbatim-text">"Las partes... deben actuar con veracidad, probidad, lealtad y buena fe. El abuso del derecho y el fraude procesal serán sancionados."</p>
+            </div>
+        </div>
+        <div class="footer"><span>Unidad V - Página 08</span><span>Sujetos del Derecho</span></div>
+    </div>
+
+    <!-- LÁMINA 9: VI. ACTIVIDAD PROCESAL -->
+    <div class="slide">
+        <div class="header">
+            <div class="title-main">VI. LA ACTIVIDAD PROCESAL</div>
+            <i class="fa-solid fa-gears"></i>
+        </div>
+        <div class="content" style="padding: 20px 60px;">
+            <svg class="svg-canvas">
+                <circle cx="640" cy="350" r="220" fill="none" stroke="var(--gold)" stroke-width="1" stroke-dasharray="10,10" />
+            </svg>
+            <div class="ecosystem">
+                <div style="display:flex; flex-direction:column; gap:20px;">
+                    <div class="node">
+                        <i class="fa-solid fa-clock"></i>
+                        <h3>A. Tiempo y Lugar</h3>
+                        <p>Días y horas hábiles (Art. 90-94). Plazos perentorios.</p>
+                    </div>
+                    <div class="node">
+                        <i class="fa-solid fa-language"></i>
+                        <h3>D. Idioma</h3>
+                        <p>Castellano obligatorio. Traductores e intérpretes habilitados.</p>
+                    </div>
+                </div>
+                <div class="central-hub" style="width:350px; height:350px;">
+                    <i class="fa-solid fa-microscope"></i>
+                    <h2>E. RÉGIMEN PROBATORIO</h2>
+                    <p style="font-size:11px; margin-top:10px;">Art. 134: Verdad Material <br> Art. 136: Carga de la Prueba <br> Art. 144: Medios de Prueba</p>
+                </div>
+                <div style="display:flex; flex-direction:column; gap:20px;">
+                    <div class="node">
+                        <i class="fa-solid fa-file-signature"></i>
+                        <h3>F. Resoluciones</h3>
+                        <p>Providencias, Autos (Art. 210) y Sentencia Definitiva (Art. 213).</p>
+                    </div>
+                    <div class="node">
+                        <i class="fa-solid fa-list-ol"></i>
+                        <h3>C. Formas</h3>
+                        <p>Escrituralidad y Oralidad (Principio de Inmediación).</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="footer"><span>Unidad VI - Página 09</span><span>Dinámica de la Prueba</span></div>
+    </div>
+
+    <!-- LÁMINA 10: VII. MEDIOS EXTRAORDINARIOS -->
+    <div class="slide">
+        <div class="header">
+            <div class="title-main">VII. MEDIOS EXTRAORDINARIOS DE CONCLUSIÓN</div>
+            <i class="fa-solid fa-door-open"></i>
+        </div>
+        <div class="content" style="padding: 20px 60px;">
+            <div class="ecosystem" style="height: 60%;">
+                <div class="node">
+                    <i class="fa-solid fa-handshake"></i>
+                    <h3>A. Transacción</h3>
+                    <p><strong>Art. 232:</strong> Contrato que extingue el litigio. Requiere homologación judicial.</p>
+                </div>
+                <div class="node">
+                    <i class="fa-solid fa-comments"></i>
+                    <h3>B. Conciliación</h3>
+                    <p><strong>Art. 234:</strong> Intraprocesal o previa. Tiene valor de Cosa Juzgada.</p>
+                </div>
+                <div class="node">
+                    <i class="fa-solid fa-ban"></i>
+                    <h3>C. Desistimiento</h3>
+                    <p><strong>Art. 241:</strong> Renuncia al proceso o al derecho sustantivo.</p>
+                </div>
+                <div class="node">
+                    <i class="fa-solid fa-hourglass-end"></i>
+                    <h3>D. Perención</h3>
+                    <p><strong>Art. 247:</strong> Extinción por inactividad de 6 meses.</p>
+                </div>
+            </div>
+            <div class="verbatim-container" style="border-left-color: var(--navy); margin-top: 10px;">
+                <span class="verbatim-label">E. Otros Recursos Especiales</span>
+                <p class="verbatim-text" style="font-size: 13px;"><strong>Compulsa (Art. 279):</strong> Contra negativa de apelación. <br> <strong>Revisión de Sentencia (Art. 284):</strong> Contra fallos ejecutoriados por fraude o error.</p>
+            </div>
+        </div>
+        <div class="footer"><span>Fin de la Presentación</span><span>Unidad VII - Página 10</span></div>
+    </div>
+
+</body>
+</html>
